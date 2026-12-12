@@ -9,7 +9,7 @@ from typing import Any
 
 import joblib
 import numpy as np
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -53,6 +53,16 @@ DRIVER_GROUPS: list[tuple[str, str, list[str]]] = [
     ("garage", "Garage", ["GarageCars", "GarageArea"]),
     ("lot", "Lot size", ["LotArea"]),
     ("fireplace", "Fireplaces & climate", ["Fireplaces", "CentralAir"]),
+]
+
+# Curated editorial imagery, served directly from Unsplash's image CDN. The images
+# illustrate architecture only; they are not listings, training records, or model inputs.
+HOUSE_PHOTOS = [
+    {"id": "contemporary-garden", "style": "modern", "url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85", "alt": "Contemporary home with a landscaped front garden"},
+    {"id": "modern-residence", "style": "modern", "url": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85", "alt": "Modern residential architecture in natural light"},
+    {"id": "warm-interior", "style": "family", "url": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1400&q=85", "alt": "Warm and welcoming residential interior"},
+    {"id": "family-home", "style": "family", "url": "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1400&q=85", "alt": "Detached home framed by a quiet residential street"},
+    {"id": "classic-exterior", "style": "classic", "url": "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1400&q=85", "alt": "Classic suburban home with a front lawn"},
 ]
 
 
@@ -140,6 +150,21 @@ def metadata(request: Request):
         "dataset_stats": ctx["stats"],
         "model_info": MODEL_INFO,
         "notes": {"training_years": [2006, 2010]},
+    }
+
+
+@app.get("/api/house-photo")
+def house_photo(
+    offset: int = Query(default=0, ge=0, le=100_000),
+    style: str = Query(default="all", pattern="^(all|modern|family|classic)$"),
+):
+    """Return a deterministic, refreshable editorial home photo from the curated library."""
+    photos = HOUSE_PHOTOS if style == "all" else [photo for photo in HOUSE_PHOTOS if photo["style"] == style]
+    photo = photos[offset % len(photos)]
+    return {
+        "id": photo["id"], "style": photo["style"], "photo_url": photo["url"],
+        "alt": photo["alt"], "source": "Unsplash", "source_url": "https://unsplash.com/",
+        "offset": offset, "next_offset": (offset + 1) % len(photos),
     }
 
 

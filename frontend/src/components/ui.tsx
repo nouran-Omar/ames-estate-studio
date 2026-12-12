@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Option } from "../types";
+import type { Language } from "../i18n";
 
 /* ---------- Card ---------- */
 export function Card({ index, title, subtitle, children, className = "" }: {
@@ -90,17 +91,18 @@ export function SliderField({ label, value, onChange, min, max, tag, error }: {
 }
 
 /* ---------- Stepper ---------- */
-export function Stepper({ label, value, onChange, min, max, error }: {
+export function Stepper({ label, value, onChange, min, max, error, language = "en" }: {
   label: string; value: number | null; onChange: (v: number) => void; min: number; max: number; error?: string;
+  language?: Language;
 }) {
   const v = value ?? min;
   const btn = "grid h-9 w-9 place-items-center rounded-lg border border-hairline bg-white text-lg leading-none text-ink transition hover:border-ink disabled:opacity-30 disabled:hover:border-hairline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-copper/20";
   return (
     <Field label={label} error={error}>
       <div className="flex items-center gap-2" role="group" aria-label={label}>
-        <button type="button" className={btn} aria-label={`Decrease ${label}`} disabled={v <= min} onClick={() => onChange(v - 1)}>−</button>
+        <button type="button" className={btn} aria-label={`${language === "ar" ? "تقليل" : "Decrease"} ${label}`} disabled={v <= min} onClick={() => onChange(v - 1)}>−</button>
         <span className="num w-8 text-center text-base font-semibold" aria-live="polite">{v}</span>
-        <button type="button" className={btn} aria-label={`Increase ${label}`} disabled={v >= max} onClick={() => onChange(v + 1)}>+</button>
+        <button type="button" className={btn} aria-label={`${language === "ar" ? "زيادة" : "Increase"} ${label}`} disabled={v >= max} onClick={() => onChange(v + 1)}>+</button>
       </div>
     </Field>
   );
@@ -142,8 +144,9 @@ export function SelectField({ label, value, options, onChange }: {
 }
 
 /* ---------- Searchable combobox ---------- */
-export function Combobox({ label, value, options, onChange, error }: {
+export function Combobox({ label, value, options, onChange, error, language = "en" }: {
   label: string; value: string; options: Option[]; onChange: (v: string) => void; error?: string;
+  language?: Language;
 }) {
   const id = useId();
   const listId = `${id}-list`;
@@ -170,7 +173,7 @@ export function Combobox({ label, value, options, onChange, error }: {
       <div ref={root} className="relative">
         <input
           id={id} role="combobox" aria-expanded={open} aria-controls={listId} aria-autocomplete="list" autoComplete="off"
-          value={open ? q : selected ? selected.label : ""} placeholder={open ? "Search neighborhoods…" : "Select…"}
+          value={open ? q : selected ? selected.label : ""} placeholder={open ? (language === "ar" ? "ابحثي عن حي…" : "Search neighborhoods…") : (language === "ar" ? "اختاري…" : "Select…")}
           onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setHi(0); setOpen(true); }}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setHi((h) => Math.min(h + 1, filtered.length - 1)); }
@@ -183,7 +186,7 @@ export function Combobox({ label, value, options, onChange, error }: {
         <svg aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone" viewBox="0 0 20 20" fill="currentColor"><path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z" /></svg>
         {open && (
           <ul id={listId} role="listbox" className="absolute z-30 mt-1.5 max-h-60 w-full overflow-auto rounded-xl border border-hairline bg-white p-1 shadow-lift">
-            {filtered.length === 0 && <li className="px-3 py-2 text-xs text-stone">No matches</li>}
+            {filtered.length === 0 && <li className="px-3 py-2 text-xs text-stone">{language === "ar" ? "لا توجد نتائج" : "No matches"}</li>}
             {filtered.map((o, i) => (
               <li key={o.value} role="option" aria-selected={o.value === value}
                 onMouseEnter={() => setHi(i)} onMouseDown={(e) => { e.preventDefault(); pick(o); }}

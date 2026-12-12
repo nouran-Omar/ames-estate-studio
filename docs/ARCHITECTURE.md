@@ -2,22 +2,23 @@
 
 ## Request flow
 
-1. The React application requests `GET /metadata` when it opens. The response supplies the input defaults, allowed ranges, neighborhood names, model metrics, and dataset averages.
+1. The React application requests `GET /metadata` and `GET /api/house-photo` when it opens. Metadata supplies defaults, bounds, neighborhoods, model metrics, and averages; the photo route returns illustrative architecture photography.
 2. Editing a valid field updates the property profile. After a short debounce, the browser sends the profile to `POST /predict` as JSON.
 3. FastAPI validates the request with Pydantic. The preprocessing module fills omitted values, handles structural absences, engineers total floor area and age, one-hot encodes categorical values, aligns the matrix to the saved feature order, and applies the fitted scaler.
 4. The Gradient Boosting model predicts log sale price. The API converts it back to USD, derives an approximate range from validation RMSE, and re-predicts against a typical-home baseline to explain grouped drivers.
-5. The UI shows the estimate, likely range, average comparisons, driver impacts, current property details, and the last five estimates in the browser session.
+5. The four-step UI replaces one viewport panel at a time. It shows the estimate, indicative range, average comparisons, driver impacts, current property details, and up to five estimates in browser memory for the current session.
 
 ## Runtime components
 
 ```text
 frontend/src/App.tsx
-  ├── components/TopBar.tsx        branding, presets, model status
-  ├── components/InputCards.tsx    property form and calculated features
-  ├── components/ResultPanel.tsx   estimate, comparison, drivers, history
+  ├── components/TopBar.tsx        branding, steps, language/theme controls
+  ├── components/InputCards.tsx    context, structure, and amenities form steps
+  ├── components/ResultPanel.tsx   estimate, comparison, drivers, history tabs
   ├── components/ui.tsx            reusable fields, cards, combobox, notices
-  ├── api.ts                       typed HTTP requests and API errors
+  ├── api.ts                       typed metadata, photo, and prediction requests
   ├── validation.ts                client-side field and cross-field validation
+  ├── i18n.ts                      English/Arabic interface copy
   ├── presets.ts                   example home profiles
   ├── format.ts                    shared number and currency formatting
   └── types.ts                     API and UI TypeScript types
@@ -45,4 +46,4 @@ backend/app/artifacts/             fitted model, scaler, feature-name order
 - The browser only calls the public API through `frontend/src/api.ts`.
 - `VITE_API_URL` is a build-time Vite setting. It must be set in the environment used to build a production deployment.
 - The backend reads `CORS_ORIGINS` at process startup. List exact frontend origins separated by commas, without paths or trailing slashes.
-- The photo in the intro panel is editorial imagery only; it does not imply that the tool evaluates that specific property.
+- Photos are editorial imagery only; they do not imply that the tool evaluates the pictured property.

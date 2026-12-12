@@ -1,66 +1,97 @@
 # Ames Estate Studio
 
-An interactive, explainable home-value estimator for Ames, Iowa. The project pairs a responsive React and TypeScript interface with a FastAPI service that serves a trained scikit-learn Gradient Boosting model.
+An end-to-end real estate valuation portfolio project. A four-step React application sends a property profile to a FastAPI service that preprocesses it for a saved Gradient Boosting model, then presents an estimate with context about the model and its historic training data.
 
-**Live app:** [ames-estate-studio-frontend.vercel.app](https://ames-estate-studio-frontend.vercel.app/) · **API health:** [Railway](https://ames-estate-studio-production.up.railway.app/health)
+> **Important:** This is a research and portfolio demonstration. It models Ames, Iowa sales from 2006–2010. Its estimates are not current market values, appraisals, lending or investment advice, or guaranteed sale prices.
 
-> **Portfolio and research project.** Estimates are model outputs based on historic Ames sales from 2006–2010. They are not current market valuations, appraisals, lending advice, or guarantees of a sale price.
+**Live application:** [ames-estate-studio-frontend.vercel.app](https://ames-estate-studio-frontend.vercel.app/)
+
+**API health:** [Railway `/health`](https://ames-estate-studio-production.up.railway.app/health)
+
+**API reference:** [Railway `/docs`](https://ames-estate-studio-production.up.railway.app/docs)
+
+**Source repository:** [nouran-Omar/ames-estate-studio](https://github.com/nouran-Omar/ames-estate-studio)
 
 ## Product overview
 
-Visitors can describe a home through a guided property form and receive a live estimate, likely range, and feature-level explanation. The interface includes editable defaults, example property profiles, inline validation, calculated property features, recent estimates, and copyable results. Model availability and errors are communicated in the interface.
+The studio guides someone through property context, structure and size, rooms and amenities, then a valuation. It keeps one step on screen at a time to avoid document scrolling. The interface adapts across phone, tablet, and desktop layouts and provides English/Arabic copy, automatic LTR/RTL direction, and a light/dark theme.
 
-### Highlights
+The valuation screen shows a predicted historical sale price, an **indicative** range derived from validation log RMSE, grouped model-driver comparisons, training-data context, and up to five scenarios held in browser memory for the current session. It does not save property data to an account or database.
 
-- **Machine-learning inference:** a 100-tree `GradientBoostingRegressor` predicts log sale price; the API converts results back to dollars and calculates an uncertainty range from validation RMSE.
-- **Explainability:** the response compares the property with dataset averages and estimates grouped feature impacts by re-predicting against a typical-home baseline.
-- **Consistent preprocessing:** missing values, structural absences, engineered features, one-hot encoding, and scaler column order are handled in the same inference pipeline for every request.
-- **Accessible, responsive UI:** keyboard-friendly form controls, visible focus states, validation messages, reduced-motion support, and layouts for phones, tablets, laptops, and wide screens.
-- **Deployment:** static frontend on Vercel, Python API on Railway, and a GitHub `main` branch source for both services.
+The property image comes from a refreshable, curated Unsplash photo endpoint. It illustrates home architecture only; it is not a listing and is never sent to the model.
+
+## Verified model facts
+
+| Item | Value | Meaning |
+| --- | ---: | --- |
+| Training records | 1,460 | Ames Housing / Kaggle House Prices training partition. |
+| Model | Gradient Boosting Regressor, 100 estimators | Predicts the log-transformed sale price. |
+| Encoded model inputs | 261 | Ordered, saved features expected by the scaler and model. |
+| Validation log RMSE | 0.14048 (shown as 0.1405) | Historic validation metric, not a live-accuracy claim. |
+| Validation R² | 0.8942 | Historic validation metric on the project's split. |
+| Source sale period | 2006–2010 | The model does not account for later market changes. |
+
+The API computes `TotalSF = TotalBsmtSF + 1stFlrSF + 2ndFlrSF` and `HouseAgeAtSale = YrSold - YearBuilt`, aligns categorical features with the saved 261-column contract, applies the fitted scaler, predicts in log space, and converts back with `expm1`. The displayed interval is `expm1(prediction ± validation_log_rmse)`; it is an indicative band, not a statistical confidence interval.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  Visitor[Visitor's browser] -->|HTTPS| Web[Vercel · React / TypeScript]
-  Web -->|HTTPS · JSON| API[Railway · FastAPI]
-  API --> Prep[Validation and preprocessing]
-  Prep --> Model[Scaler + Gradient Boosting model]
+  User[Visitor] -->|HTTPS| Vercel[React + TypeScript on Vercel]
+  Vercel -->|metadata and photos| API[FastAPI on Railway]
+  Vercel -->|property profile JSON| API
+  API --> Validate[Pydantic validation]
+  Validate --> Prepare[Training baseline and feature engineering]
+  Prepare --> Encode[One-hot encoding and saved feature alignment]
+  Encode --> Scale[Saved StandardScaler]
+  Scale --> Model[Gradient Boosting model]
   Model --> API
-  API -->|Estimate, range, drivers| Web
+  API -->|price, indicative range, drivers| Vercel
 ```
 
-The browser loads the frontend from Vercel. `VITE_API_URL` supplies the public API origin at build time. The frontend calls `/metadata` to populate the form and `/predict` to calculate an estimate. Railway loads the model artifacts when the API process starts and limits cross-origin browser access with `CORS_ORIGINS`.
+The web build reads `VITE_API_URL`. The API loads the estimator, scaler, and ordered feature-name JSON as one bundle at process startup. Startup checks reject an inconsistent feature count/order before the API is considered ready. The browser calls `/metadata`, `/api/house-photo`, and `/predict` through the typed client in `frontend/src/api.ts`.
 
-## Technology
+## Repository structure
 
-| Area | Technology |
+| Path | Responsibility |
 | --- | --- |
-| Web UI | React 19, TypeScript, Vite, Tailwind CSS |
-| API | Python, FastAPI, Pydantic, Uvicorn |
-| Model pipeline | scikit-learn, NumPy, pandas, joblib |
-| Hosting | Vercel (frontend), Railway (API) |
-| Source control | GitHub |
+| `frontend/` | Standalone Vite/React/TypeScript service and its build configuration. Use this folder as the Vercel project root. See [`frontend/README.md`](frontend/README.md). |
+| `frontend/src/App.tsx` | Main workflow state, step navigation, locale/theme state, API lifecycle, photo refresh, and page shell. |
+| `frontend/src/components/` | UI pieces: `InputCards.tsx` (form steps), `ResultPanel.tsx` (estimate and result tabs), `TopBar.tsx` (brand and navigation), `ui.tsx` (accessible reusable fields and notices). |
+| `frontend/src/api.ts` | Typed HTTP requests and consistent network/validation error handling. |
+| `frontend/src/i18n.ts` | English/Arabic strings and translated field names. |
+| `frontend/src/validation.ts` | Client-side bounds and cross-field validation used before prediction requests. |
+| `frontend/src/presets.ts` | Example property profiles used to populate the form. |
+| `frontend/src/types.ts` | Shared TypeScript types for forms, model metadata, results, and photos. |
+| `frontend/src/format.ts` | Currency, number, and presentation formatting helpers. |
+| `frontend/public/` | Favicon, Open Graph cover, robots file, sitemap, and web manifest. |
+| `frontend/index.html` | Search/social metadata, canonical URL, structured data, font and API connection hints. |
+| `backend/` | Standalone FastAPI model-serving service and Python dependencies. Use this folder as Railway's root. See [`backend/README.md`](backend/README.md). |
+| `backend/app/main.py` | API app lifecycle, model readiness, metadata, photo catalogue, validation responses, and prediction route. |
+| `backend/app/schemas.py` | Pydantic input/output contract and field constraints. |
+| `backend/app/preprocessing.py` | Baseline merge, structural absence handling, feature engineering, encoding, and scaler alignment. |
+| `backend/app/artifacts/` | The three runtime artifacts required to serve the model: estimator, scaler, and ordered feature columns. Keep this set together. |
+| `backend/tests/` | Regression tests and the small output fixture used to compare the inference pipeline with saved reference predictions. |
+| `docs/` | Product brief, engineering guide, plans, architecture, API contract, quality plan, and operations checklists. Start at [`docs/README.md`](docs/README.md). |
+| `.gitignore` | Excludes local data/notebooks, environments, caches, generated bundles, secrets, and editor/OS files. |
+| `CONTRIBUTING.md` | Change workflow and local review expectations. |
+| `CHANGELOG.md` | User-visible project changes. |
 
-## Repository map
+### Kept out of GitHub
 
-| Path | Purpose |
-| --- | --- |
-| `frontend/` | Browser application, static assets, SEO files, and frontend instructions. See [`frontend/README.md`](frontend/README.md). |
-| `backend/` | FastAPI application, serving model files, dependencies, and API checks. See [`backend/README.md`](backend/README.md). |
-| `backend/app/` | API routes, validation schemas, and model preprocessing. |
-| `backend/app/artifacts/` | Model, fitted scaler, and ordered feature names required to serve predictions. |
-| `backend/tests/` | Existing API and model-pipeline regression checks and their small reference data. |
-| `docs/` | Project structure, architecture, deployment, and API reference. |
-| `.gitignore` | Local environments, generated files, secrets, and build output excluded from source control. |
+Raw Kaggle source CSVs, exploratory notebooks, duplicate model files in the project root, generated submissions, virtual environments, dependencies, and local build output are not required to run the application and are excluded. The original local copies are not deleted. Only `backend/app/artifacts/` contains the model serving bundle the live API needs; `backend/tests/submission_reference.csv` is a small regression fixture, not the raw training dataset.
 
-Raw Kaggle source files and exploratory notebooks are not required to run the deployed app and are not included in this curated application repository. The serving artifacts in `backend/app/artifacts/` are included because the API needs them at startup.
+## Local development
 
-## Run locally
+### Requirements
 
-You need Python 3.11 or later and Node.js 20 or later.
+- Python 3.11 or later
+- Node.js 20 or later and npm
+- Git
 
-### 1. Start the API
+### Start the API
+
+In a terminal from the repository root:
 
 ```powershell
 cd backend
@@ -70,9 +101,9 @@ python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-The API is available at `http://127.0.0.1:8000`. Interactive API docs are at `http://127.0.0.1:8000/docs`.
+The API listens at `http://127.0.0.1:8000`. Open `/docs` for the interactive API reference.
 
-### 2. Start the frontend
+### Start the frontend
 
 In a second terminal:
 
@@ -83,59 +114,54 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:5173`. Set `VITE_API_URL` in `frontend/.env.local` if the API is hosted elsewhere. Vite reads this value when it starts or builds the frontend.
+Open `http://localhost:5173`. `.env.example` points the frontend at the local API. Vite reads `VITE_API_URL` on startup/build; restart the dev server after editing it.
 
-## API reference
+### Quality commands
+
+```powershell
+# from frontend/
+npm run build
+npm run lint
+
+# from backend/
+python -m pytest
+```
+
+The frontend production build type-checks before bundling. The Python suite checks readiness, metadata, partial and full input, validation failures, monotonic quality behavior, and reference-pipeline reproduction. The frontend has no separate automated browser test runner configured yet; see [`docs/quality/QUALITY_PLAN.md`](docs/quality/QUALITY_PLAN.md).
+
+## API contract
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `GET` | `/health` | Returns service readiness and the model feature count. |
-| `GET` | `/metadata` | Returns defaults, field ranges, neighborhood choices, dataset statistics, and model details. |
-| `POST` | `/predict` | Validates a property profile and returns an estimate, likely range, engineered features, and price drivers. |
+| `GET` | `/health` | Confirms model readiness and loaded feature count. |
+| `GET` | `/metadata` | Supplies defaults, ranges, allowed categories, model metrics, and training-data averages. |
+| `GET` | `/api/house-photo?offset=0` | Supplies an editorial Unsplash photo. Increment `offset` to refresh; optional `style` is `modern`, `family`, or `classic`. |
+| `POST` | `/predict` | Validates a partial profile, performs inference, and returns the estimate, indicative range, engineered features, model metrics, and driver comparisons. |
 
-Example request:
+All primary prediction fields may be omitted; omitted values use the documented training baseline. Unsupported categories and out-of-range values return HTTP 422. See [`docs/API.md`](docs/API.md) for schemas and examples.
 
-```json
-{
-  "OverallQual": 7,
-  "GrLivArea": 1800,
-  "Neighborhood": "CollgCr",
-  "YearBuilt": 2000
-}
-```
+## Deployment
 
-All request fields are optional. Omitted features use the training baseline. Values outside their documented ranges or unsupported categories return a structured `422` response. See the full [API notes](docs/API.md).
+- **Frontend / Vercel:** root directory `frontend`; build command `npm run build`; output `dist`; production variable `VITE_API_URL=https://ames-estate-studio-production.up.railway.app`.
+- **Backend / Railway:** root directory `/backend`; start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`; set `CORS_ORIGINS` to `https://ames-estate-studio-frontend.vercel.app`.
+- Deploy changes to both services from `main` when the shared API contract changes. Check health and run a browser-to-API prediction after deployment.
 
-## Model and data notes
+See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) and [`docs/operations/RELEASE_CHECKLIST.md`](docs/operations/RELEASE_CHECKLIST.md). Hosting included usage and uptime depend on provider plans; the public demo has no uptime guarantee.
 
-- The training target is `log1p(SalePrice)`; a final prediction is converted to USD with `expm1`.
-- Training and validation records come from the Ames Housing / Kaggle House Prices dataset, covering sales in 2006–2010.
-- The model was evaluated with log RMSE `0.14048` and R² `0.8942`; the UI shows these as historical validation metrics, not a guarantee of live-market accuracy.
-- The prediction interval is derived from validation log RMSE and should be read as an approximate model range, not a statistical guarantee.
-- Missing values use the documented inference baseline. One-row categorical encoding is aligned to the model's saved 261 feature names before scaling.
-- Individual driver contributions are model comparisons against a typical-home baseline. They are useful for explaining this model's response, not causal effects.
+## Project handbook
 
-## Deployments
+- [Product requirements](docs/product/PRODUCT_REQUIREMENTS.md)
+- [Roadmap](docs/planning/ROADMAP.md)
+- [Workstreams](docs/planning/WORKSTREAMS.md)
+- [Backlog](docs/planning/BACKLOG.md)
+- [Engineering standards](docs/engineering/ENGINEERING_STANDARDS.md)
+- [Quality plan](docs/quality/QUALITY_PLAN.md)
+- [Release checklist](docs/operations/RELEASE_CHECKLIST.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Deployment and operations](docs/DEPLOYMENT.md)
+- [Contribution guide](CONTRIBUTING.md)
+- [Change log](CHANGELOG.md)
 
-The deployed services are connected to this repository's `main` branch.
+## Attribution and limitations
 
-- **Vercel project root:** `frontend`
-- **Vercel production variable:** `VITE_API_URL=https://ames-estate-studio-production.up.railway.app`
-- **Railway service root:** `/backend`
-- **Railway start command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- **Railway variable:** `CORS_ORIGINS=https://ames-estate-studio-frontend.vercel.app`
-- **Railway public port:** `8080`
-
-Step-by-step setup, redeploy guidance, and operational notes are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Never commit `.env` files, access tokens, passwords, or one-time codes.
-
-## Documentation
-
-- [Project architecture](docs/ARCHITECTURE.md)
-- [API reference](docs/API.md)
-- [Deployment guide](docs/DEPLOYMENT.md)
-- [Frontend guide](frontend/README.md)
-- [Backend guide](backend/README.md)
-
-## Attribution
-
-The interface's decorative home photograph is loaded from [Unsplash](https://unsplash.com/). It is illustrative and is not a model input or a real Ames listing. The home-price dataset is separate from the photo and is described above.
+The home photographs are curated Unsplash images used as illustrative editorial content; they do not depict evaluated listings. The model is based on the Ames Housing / Kaggle House Prices dataset and reports the historical evaluation metrics above. Confirm applicable dataset and artifact terms before redistribution or commercial use. No service, hosting duration, valuation accuracy, or future sale price is guaranteed.

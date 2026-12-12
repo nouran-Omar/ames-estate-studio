@@ -23,6 +23,17 @@ Returns the form schema and model context:
 - `model_info`: model family, historical validation metrics, and data notes.
 - `notes.training_years`: years represented in the source sales data.
 
+## `GET /api/house-photo`
+
+Returns a curated residential architecture photo. Images are illustrative; they are not listings or model inputs.
+
+| Query | Allowed values | Default | Purpose |
+| --- | --- | --- | --- |
+| `offset` | Integer 0–100000 | `0` | Selects an image deterministically; increment to refresh. |
+| `style` | `all`, `modern`, `family`, `classic` | `all` | Restricts the photo catalogue before selection. |
+
+The response includes `id`, `style`, `photo_url`, descriptive `alt`, source attribution, the current `offset`, and `next_offset`. If the endpoint or an image fails, the client should retain its current photo or try the next offset.
+
 ## `POST /predict`
 
 Accepts a partial property profile and returns an estimate. Every form field may be omitted; omitted values use the inference baseline.

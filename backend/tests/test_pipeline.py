@@ -82,6 +82,17 @@ def test_metadata(client):
     assert m["kitchen_quality"] == ["Ex", "Gd", "TA", "Fa"]
 
 
+def test_house_photo_catalogue_is_refreshable_and_validated(client):
+    first = client.get("/api/house-photo?offset=0").json()
+    second = client.get("/api/house-photo?offset=1").json()
+    family = client.get("/api/house-photo?style=family").json()
+    assert first["photo_url"] != second["photo_url"]
+    assert first["alt"] and first["source"] == "Unsplash"
+    assert family["style"] == "family"
+    assert client.get("/api/house-photo?style=unknown").status_code == 422
+    assert client.get("/api/house-photo?offset=-1").status_code == 422
+
+
 def test_every_key_field_accepted(client):
     full = {"OverallQual": 9, "OverallCond": 5, "GrLivArea": 3200, "TotalBsmtSF": 1800, "1stFlrSF": 1800, "2ndFlrSF": 1400,
             "LotArea": 16000, "YearBuilt": 2006, "YearRemodAdd": 2007, "YrSold": 2010, "Neighborhood": "NridgHt",

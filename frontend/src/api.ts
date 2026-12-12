@@ -1,4 +1,4 @@
-import type { FormState, Metadata, Prediction } from "./types";
+import type { FormState, HousePhoto, Metadata, Prediction } from "./types";
 
 export const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:8000";
 
@@ -38,6 +38,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const getMetadata = () => request<Metadata>("/metadata");
+
+export const getHousePhoto = (offset = 0, signal?: AbortSignal) =>
+  request<HousePhoto>(`/api/house-photo?offset=${offset}`, { signal });
 
 export const predict = (form: FormState, signal?: AbortSignal) =>
   request<Prediction>("/predict", { method: "POST", body: JSON.stringify(form), signal });

@@ -1,9 +1,20 @@
 # Python environments and generated files
 .venv/
 venv/
+backend/.venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Frontend dependencies and generated bundles
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+coverage/
+*.log
 
 # Local environment variables and secrets
 .env
@@ -24,6 +35,12 @@ frontend/.env.*.local
 /submission.csv
 /test.csv
 /train.csv
+
+# Generated editor, OS, and build files
+.next/
+.vercel/
+playwright-report/
+test-results/
 
 # Editor and OS files
 .vscode/

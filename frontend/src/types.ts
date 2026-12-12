@@ -37,3 +37,8 @@ export interface Prediction {
 export interface HistoryEntry {
   id: number; at: number; price: number; form: FormState; neighborhood: string;
 }
+
+export interface HousePhoto {
+  id: string; style: string; photo_url: string; alt: string; source: string;
+  source_url: string; offset: number; next_offset: number;
+}

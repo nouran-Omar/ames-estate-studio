@@ -1,6 +1,6 @@
 # Backend
 
-The backend is a FastAPI service that validates home details, preprocesses them to match the trained model, and returns estimates plus explainability data.
+The backend is a FastAPI service that validates home details, preprocesses them to match the trained model, and returns estimates plus explainability data. It also exposes readiness, model-derived form metadata, and a refreshable curated Unsplash photo catalogue. Photo delivery is separate from inference.
 
 ## Local development
 
@@ -18,9 +18,18 @@ Run the commands from `backend/`. Open `http://127.0.0.1:8000/docs` to explore t
 | `CORS_ORIGINS` | Comma-separated frontend origins allowed by browser CORS. | `*` for local development. |
 | `ARTIFACT_DIR` | Directory containing the three model-serving artifacts. | `backend/app/artifacts/`. |
 
+## Routes
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Returns ready state and loaded feature count. |
+| `GET` | `/metadata` | Returns defaults/ranges, supported categories, dataset averages, and measured metrics. |
+| `GET` | `/api/house-photo?offset=0` | Returns a curated architecture image. Increment `offset` to refresh; optional `style`: `modern`, `family`, or `classic`. |
+| `POST` | `/predict` | Validates a partial profile and returns estimate, indicative range, engineered fields, and grouped drivers. |
+
 ## Source map
 
-- `app/main.py`: startup loading, CORS configuration, health, metadata, and prediction routes.
+- `app/main.py`: startup loading, CORS configuration, health, metadata, photo catalogue, validation responses, and prediction routes.
 - `app/schemas.py`: Pydantic request/response models and cross-field validation.
 - `app/preprocessing.py`: baseline defaults, structural absence handling, feature engineering, encoding, and scaling.
 - `app/artifacts/`: feature order JSON plus the fitted scaler and Gradient Boosting model. These files form one versioned artifact set.
