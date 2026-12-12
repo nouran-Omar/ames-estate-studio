@@ -176,6 +176,7 @@ html[dir="rtl"] .impact-value, html[dir="rtl"] .estimate-eyebrow { text-align: l
   .context-photo figcaption { inset: 0; padding: 0 10px; font-size: 9px; }
   .photo-refresh { padding: 4px 7px; font-size: 9px; }
   .result-stage { flex-wrap: nowrap; gap: 5px; }
+  .result-stage > .stage-heading { flex: none; }
   .result-tabs { gap: 4px; }
   .result-tab { flex: 1; min-height: 32px; padding-inline: 5px; font-size: 9px; white-space: nowrap; }
   .result-content { overflow: hidden; }
