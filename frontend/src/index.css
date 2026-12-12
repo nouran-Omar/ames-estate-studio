@@ -196,6 +196,7 @@ html[dir="rtl"] .impact-value, html[dir="rtl"] .estimate-eyebrow { text-align: l
   .step-tab { padding-inline: 5px; font-size: 9px; }
   .header-status { gap: 3px; }
   .studio-main { padding-inline: 8px; }
+  .context-photo { display: none; }
   .wizard-card { padding: 10px !important; }
   .wizard-card .grid { gap: 8px 10px; }
   .wizard-disclaimer { max-width: 48%; }
@@ -204,6 +205,7 @@ html[dir="rtl"] .impact-value, html[dir="rtl"] .estimate-eyebrow { text-align: l
 @media (max-height: 640px) {
   .studio-header { min-height: 56px; }
   .studio-main { padding-block: 5px; }
+  .context-photo { display: none; }
   .stage-heading { min-height: 37px; }
   .wizard-card { padding-block: 10px !important; }
   .wizard-card > header { margin-bottom: 6px !important; }
