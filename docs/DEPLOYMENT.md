@@ -25,6 +25,8 @@
 4. Deploy or redeploy the **Production** environment after changing the variable. Vite embeds `VITE_*` values at build time.
 5. Visit the production domain and confirm model status, defaults, and an estimate load. A deployment can be marked ready while an external API is still unreachable, so verify the end-to-end app separately.
 
+The connected Railway `main` branch is configured to deploy automatically when a new GitHub commit is pushed. Confirm that Railway has built the same commit before treating an API change as live.
+
 ## CORS and previews
 
 The API's `CORS_ORIGINS` value is a comma-separated list of origins, with no trailing slashes. Add a Vercel preview origin only if previews need to call the API. Redeploy the backend after changing this value. Do not use wildcard origins for a production deployment with credentials.
