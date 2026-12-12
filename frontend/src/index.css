@@ -165,8 +165,8 @@ html[dir="rtl"] .impact-value, html[dir="rtl"] .estimate-eyebrow { text-align: l
   .step-tab { min-width: 0; min-height: 32px; gap: 4px; padding: 0 8px; font-size: 10px; }
   .step-number { display: none; }
   .studio-main { padding: 8px 12px 6px; }
-  .step-stage { display: flex; width: 100%; gap: 6px; }
-  .stage-heading { min-height: 42px; }
+  .step-stage { display: flex; flex-wrap: wrap; width: 100%; gap: 6px; }
+  .stage-heading { min-height: 42px; flex: 0 0 100%; }
   .stage-heading h1 { font-size: 18px; }
   .stage-hint { max-width: 48%; font-size: 9px; }
   .wizard-card { width: 0; min-width: 0; flex: 1 1 0%; align-self: stretch; padding: 12px !important; }
@@ -175,7 +175,7 @@ html[dir="rtl"] .impact-value, html[dir="rtl"] .estimate-eyebrow { text-align: l
   .context-photo img { position: absolute; inset: 0; height: 100%; min-height: 0; opacity: .75; }
   .context-photo figcaption { inset: 0; padding: 0 10px; font-size: 9px; }
   .photo-refresh { padding: 4px 7px; font-size: 9px; }
-  .result-stage { gap: 5px; }
+  .result-stage { flex-wrap: nowrap; gap: 5px; }
   .result-tabs { gap: 4px; }
   .result-tab { flex: 1; min-height: 32px; padding-inline: 5px; font-size: 9px; white-space: nowrap; }
   .result-content { overflow: hidden; }
