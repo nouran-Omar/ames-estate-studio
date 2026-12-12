@@ -207,11 +207,11 @@ html[dir="rtl"] .impact-value, html[dir="rtl"] .estimate-eyebrow { text-align: l
   .studio-main { padding-block: 5px; }
   .context-photo { display: none; }
   .stage-heading { min-height: 37px; }
-  .wizard-card { padding-block: 10px !important; }
-  .wizard-card > header { margin-bottom: 6px !important; }
+  .wizard-card { padding: 8px 10px !important; }
+  .wizard-card > header { margin-bottom: 4px !important; }
   .wizard-card > header p { display: none; }
-  .wizard-card .grid { row-gap: 7px; }
-  .wizard-card .mb-3 { margin-bottom: 4px !important; }
+  .wizard-card .grid { row-gap: 5px; }
+  .wizard-card .mb-3 { margin-bottom: 2px !important; }
   .wizard-card .mb-3.grid { column-gap: 8px; }
   .wizard-card input[type="range"] + div { display: none; }
   .wizard-card input[type="number"], .wizard-card select { padding-block: 5px; }
