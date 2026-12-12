@@ -165,11 +165,11 @@ html[dir="rtl"] .impact-value, html[dir="rtl"] .estimate-eyebrow { text-align: l
   .step-tab { min-width: 0; min-height: 32px; gap: 4px; padding: 0 8px; font-size: 10px; }
   .step-number { display: none; }
   .studio-main { padding: 8px 12px 6px; }
-  .step-stage { display: flex; gap: 6px; }
+  .step-stage { display: flex; width: 100%; gap: 6px; }
   .stage-heading { min-height: 42px; }
   .stage-heading h1 { font-size: 18px; }
   .stage-hint { max-width: 48%; font-size: 9px; }
-  .wizard-card { padding: 12px !important; }
+  .wizard-card { width: 100%; min-width: 0; align-self: stretch; padding: 12px !important; }
   .wizard-card > header { margin-bottom: 9px !important; }
   .context-photo { display: flex; flex: none; grid-column: auto; grid-row: auto; height: 48px; min-height: 48px; flex-direction: row; border-radius: 10px; }
   .context-photo img { position: absolute; inset: 0; height: 100%; min-height: 0; opacity: .75; }
@@ -179,7 +179,7 @@ html[dir="rtl"] .impact-value, html[dir="rtl"] .estimate-eyebrow { text-align: l
   .result-tabs { gap: 4px; }
   .result-tab { flex: 1; min-height: 32px; padding-inline: 5px; font-size: 9px; white-space: nowrap; }
   .result-content { overflow: hidden; }
-  .detail-card { padding: 12px; }
+  .detail-card { width: 100%; min-width: 0; align-self: stretch; padding: 12px; }
   .detail-heading { display: block; margin-bottom: 7px; }
   .detail-heading p { margin-top: 3px; text-align: left; }
   .context-grid { gap: 5px; }
