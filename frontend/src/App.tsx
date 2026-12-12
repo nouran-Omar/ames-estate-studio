@@ -3,6 +3,7 @@ import { API_URL, ApiError, getHousePhoto, getMetadata, predict } from "./api";
 import InputCards from "./components/InputCards";
 import ResultPanel from "./components/ResultPanel";
 import TopBar from "./components/TopBar";
+import HomePage from "./components/HomePage";
 import { Toast } from "./components/ui";
 import type { Preset } from "./presets";
 import type { FormState, HistoryEntry, HousePhoto, Metadata, NumKey, Prediction, StrKey } from "./types";
@@ -27,8 +28,9 @@ export default function App() {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [activePreset, setActivePreset] = useState<string | null>(null);
   const [step, setStep] = useState(0);
+  const [started, setStarted] = useState(false);
   const [resultView, setResultView] = useState<"estimate" | "drivers" | "context" | "history">("estimate");
-  const [language, setLanguage] = useState<Language>("en");
+  const [language, setLanguage] = useState<Language>(() => new URLSearchParams(window.location.search).get("lang") === "ar" ? "ar" : "en");
   const [theme, setTheme] = useState<Theme>(() => {
     try { return window.localStorage.getItem("ames-theme") === "dark" ? "dark" : "light"; }
     catch { return "light"; }
@@ -49,12 +51,45 @@ export default function App() {
       setToast({ message: `Can't reach the valuation API at ${API_URL}. Start the backend and retry.`, retry: true });
     } finally { setMetaLoading(false); }
   }, []);
-  useEffect(() => { const timer = window.setTimeout(() => { void loadMeta(); }, 0); return () => window.clearTimeout(timer); }, [loadMeta]);
-  useEffect(() => { void getHousePhoto(0).then(setPhoto).catch(() => undefined); }, []);
+  useEffect(() => {
+    if (!started || meta) return;
+    const timer = window.setTimeout(() => { void loadMeta(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadMeta, started, meta]);
+  useEffect(() => { if (started) void getHousePhoto(0).then(setPhoto).catch(() => undefined); }, [started]);
   useEffect(() => {
     document.documentElement.lang = language === "ar" ? "ar" : "en-US";
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-  }, [language]);
+    const homeTitle = language === "ar"
+      ? "Ames Estate Studio | تقدير قيمة المنازل في أميس"
+      : "Ames Estate Studio | Ames Home Value Estimator";
+    const homeDescription = language === "ar"
+      ? "استكشفي تقديرًا إرشاديًا لقيمة منزل في أميس، آيوا، عبر أربع خطوات واضحة وشرح لمسار البيانات والنموذج."
+      : "Explore an indicative Ames, Iowa home value estimate in four guided steps. Learn how the data, features and model shape every result.";
+    const wizardTitle = language === "ar" ? "تقييم العقار | Ames Estate Studio" : "Property Valuation | Ames Estate Studio";
+    document.title = started ? wizardTitle : homeTitle;
+    const englishUrl = new URL(window.location.href);
+    englishUrl.searchParams.delete("lang");
+    const arabicUrl = new URL(englishUrl);
+    arabicUrl.searchParams.set("lang", "ar");
+    const localizedUrl = language === "ar" ? arabicUrl : englishUrl;
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", localizedUrl.toString());
+    document.querySelector('link[hreflang="en"]')?.setAttribute("href", englishUrl.toString());
+    document.querySelector('link[hreflang="ar"]')?.setAttribute("href", arabicUrl.toString());
+    document.querySelector('link[hreflang="x-default"]')?.setAttribute("href", englishUrl.toString());
+    document.querySelector('meta[property="og:url"]')?.setAttribute("content", localizedUrl.toString());
+    document.querySelector('meta[name="description"]')?.setAttribute("content", homeDescription);
+    document.querySelector('meta[property="og:title"]')?.setAttribute("content", started ? wizardTitle : homeTitle);
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", homeDescription);
+    document.querySelector('meta[property="og:locale"]')?.setAttribute("content", language === "ar" ? "ar_EG" : "en_US");
+    document.querySelector('meta[property="og:locale:alternate"]')?.setAttribute("content", language === "ar" ? "en_US" : "ar_EG");
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", started ? wizardTitle : homeTitle);
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", homeDescription);
+  }, [language, started]);
+  useEffect(() => {
+    document.documentElement.dataset.view = started ? "wizard" : "landing";
+    if (started) window.scrollTo(0, 0);
+  }, [started]);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#0D1015" : "#FAF8F5");
@@ -66,7 +101,7 @@ export default function App() {
   const invalid = Object.keys(errors).length > 0;
   const [nonce, setNonce] = useState(0);
   useEffect(() => {
-    if (!form || !meta || invalid) return;
+    if (!started || !form || !meta || invalid) return;
     const ctrl = new AbortController();
     const timer = window.setTimeout(async () => {
       setLoading(true);
@@ -87,7 +122,7 @@ export default function App() {
       }
     }, 450);
     return () => { window.clearTimeout(timer); ctrl.abort(); };
-  }, [form, meta, invalid, nonce]);
+  }, [started, form, meta, invalid, nonce]);
 
   const setNum = (key: NumKey, value: number | null) => { setActivePreset(null); setForm((current) => current ? { ...current, [key]: value } : current); };
   const setStr = (key: StrKey, value: string) => { setActivePreset(null); setForm((current) => current ? { ...current, [key]: value } : current); };
@@ -112,10 +147,25 @@ export default function App() {
   };
   const previous = () => setStep((current) => Math.max(0, current - 1));
   const goToStep = (value: number) => setStep(value);
+  const startValuation = () => { setStep(0); setStarted(true); };
+  const goHome = () => { setStep(0); setStarted(false); };
+  const changeLanguage = () => {
+    const nextLanguage: Language = language === "en" ? "ar" : "en";
+    const url = new URL(window.location.href);
+    if (nextLanguage === "ar") url.searchParams.set("lang", "ar");
+    else url.searchParams.delete("lang");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    setLanguage(nextLanguage);
+  };
+
+  if (!started) return <HomePage language={language} theme={theme}
+    onLanguage={changeLanguage}
+    onTheme={() => setTheme((current) => current === "light" ? "dark" : "light")}
+    onStart={startValuation} />;
 
   return <div className="studio-shell" dir={language === "ar" ? "rtl" : "ltr"}>
-    <TopBar meta={meta} online={online} step={step} onStep={goToStep} pred={pred} loading={loading} language={language}
-      onLanguage={() => setLanguage((current) => current === "en" ? "ar" : "en")} theme={theme} onTheme={() => setTheme((current) => current === "light" ? "dark" : "light")} />
+    <TopBar meta={meta} online={online} step={step} onStep={goToStep} onHome={goHome} pred={pred} loading={loading} language={language}
+      onLanguage={changeLanguage} theme={theme} onTheme={() => setTheme((current) => current === "light" ? "dark" : "light")} />
     <a href="#main-content" className="skip-link">{t(language, "skipMain")}</a>
     <main id="main-content" className="studio-main">
       {metaLoading && !meta ? <div className="startup-card" aria-busy="true"><div className="skeleton h-8 w-48 !rounded-lg" /><div className="skeleton mt-5 h-40 !rounded-xl" /><p>{t(language, "modelUnavailable")}</p></div>

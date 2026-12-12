@@ -1,6 +1,6 @@
 # Ames Estate Studio
 
-An end-to-end real estate valuation portfolio project. A four-step React application sends a property profile to a FastAPI service that preprocesses it for a saved Gradient Boosting model, then presents an estimate with context about the model and its historic training data.
+An end-to-end real estate valuation portfolio project. A static, bilingual editorial landing page introduces the data and modeling workflow before a four-step React application sends a property profile to a FastAPI service that preprocesses it for a saved Gradient Boosting model.
 
 > **Important:** This is a research and portfolio demonstration. It models Ames, Iowa sales from 2006–2010. Its estimates are not current market values, appraisals, lending or investment advice, or guaranteed sale prices.
 
@@ -11,6 +11,8 @@ An end-to-end real estate valuation portfolio project. A four-step React applica
 **API reference:** [Railway `/docs`](https://ames-estate-studio-production.up.railway.app/docs)
 
 **Source repository:** [nouran-Omar/ames-estate-studio](https://github.com/nouran-Omar/ames-estate-studio)
+
+The landing page is the default entry point. Its copy, project facts, walkthrough, capabilities, four-step preview, and FAQ are frontend content; no API request is made until the visitor starts a valuation. The English product name remains the brand wordmark in both locales. Arabic copy switches the page to RTL, and English returns it to LTR. The valuation workspace remains a separate fixed-viewport experience.
 
 ## Product overview
 
@@ -57,7 +59,7 @@ The web build reads `VITE_API_URL`. The API loads the estimator, scaler, and ord
 | --- | --- |
 | `frontend/` | Standalone Vite/React/TypeScript service and its build configuration. Use this folder as the Vercel project root. See [`frontend/README.md`](frontend/README.md). |
 | `frontend/src/App.tsx` | Main workflow state, step navigation, locale/theme state, API lifecycle, photo refresh, and page shell. |
-| `frontend/src/components/` | UI pieces: `InputCards.tsx` (form steps), `ResultPanel.tsx` (estimate and result tabs), `TopBar.tsx` (brand and navigation), `ui.tsx` (accessible reusable fields and notices). |
+| `frontend/src/components/` | UI pieces: `HomePage.tsx` (static landing page and localized project story), `InputCards.tsx` (form steps), `ResultPanel.tsx` (estimate and result tabs), `TopBar.tsx` (wizard brand and navigation), `ui.tsx` (accessible reusable fields and notices). |
 | `frontend/src/api.ts` | Typed HTTP requests and consistent network/validation error handling. |
 | `frontend/src/i18n.ts` | English/Arabic strings and translated field names. |
 | `frontend/src/validation.ts` | Client-side bounds and cross-field validation used before prediction requests. |
@@ -65,7 +67,7 @@ The web build reads `VITE_API_URL`. The API loads the estimator, scaler, and ord
 | `frontend/src/types.ts` | Shared TypeScript types for forms, model metadata, results, and photos. |
 | `frontend/src/format.ts` | Currency, number, and presentation formatting helpers. |
 | `frontend/public/` | Favicon, Open Graph cover, robots file, sitemap, and web manifest. |
-| `frontend/index.html` | Search/social metadata, canonical URL, structured data, font and API connection hints. |
+| `frontend/index.html` | Search/social metadata, canonical and language alternates, structured data, font and API connection hints. Runtime title, description, and Open Graph locale follow the selected language. |
 | `backend/` | Standalone FastAPI model-serving service and Python dependencies. Use this folder as Railway's root. See [`backend/README.md`](backend/README.md). |
 | `backend/app/main.py` | API app lifecycle, model readiness, metadata, photo catalogue, validation responses, and prediction route. |
 | `backend/app/schemas.py` | Pydantic input/output contract and field constraints. |
@@ -79,7 +81,7 @@ The web build reads `VITE_API_URL`. The API loads the estimator, scaler, and ord
 
 ### Kept out of GitHub
 
-Raw Kaggle source CSVs, exploratory notebooks, duplicate model files in the project root, generated submissions, virtual environments, dependencies, and local build output are not required to run the application and are excluded. The original local copies are not deleted. Only `backend/app/artifacts/` contains the model serving bundle the live API needs; `backend/tests/submission_reference.csv` is a small regression fixture, not the raw training dataset.
+Raw Kaggle source CSVs, exploratory notebooks, duplicate model files in the project root, generated submissions, virtual environments, dependencies, and local build output are not required to run the application and are excluded. The original local copies are not deleted. The unused `frontend/public/icons.svg` sprite was removed; the app uses its inline brand marks and standalone favicon instead. Only `backend/app/artifacts/` contains the model serving bundle the live API needs; `backend/tests/submission_reference.csv` is a small regression fixture, not the raw training dataset.
 
 ## Local development
 

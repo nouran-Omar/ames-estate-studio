@@ -33,7 +33,7 @@ const COPY = {
     logoLanguage: "Switch language", themeLight: "Switch to light theme", themeDark: "Switch to dark theme", skipMain: "Skip to main content", decrease: "Decrease", increase: "Increase",
   },
   ar: {
-    brand: "استوديو Ames العقاري", brandSub: "تقدير قيمة العقار", valuationSteps: "خطوات التقييم", steps: ["الموقع", "المساحة", "التفاصيل", "التقييم"],
+    brand: "Ames Estate Studio", brandSub: "تقدير قيمة العقار", valuationSteps: "خطوات التقييم", steps: ["الموقع", "المساحة", "التفاصيل", "التقييم"],
     modelReady: "النموذج جاهز", offline: "غير متصل", step: "الخطوة", of: "من", contextTitle: "معلومات العقار",
     contextSubtitle: "اختاري الحي وسنة البيع للسيناريو.", contextHint: "أميس، آيوا · سيناريو بيع تاريخي",
     structureTitle: "المساحة والإنشاء", structureSubtitle: "حددي مساحة العقار وجودة البناء العامة.",

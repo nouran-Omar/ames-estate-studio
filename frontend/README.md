@@ -1,6 +1,6 @@
 # Frontend
 
-The frontend is a Vite-powered React and TypeScript single-page application. It presents a four-step fixed-viewport valuation flow, live estimate and explanation tabs, English/Arabic copy with LTR/RTL direction, a persisted light/dark theme, and browser-session scenario history. It is designed to replace the active step in place rather than scroll the document.
+The frontend is a Vite-powered React and TypeScript single-page application. It opens on a static bilingual project landing page, then lazily starts the API-backed four-step valuation flow. The landing page explains the data pipeline, verified model facts, capabilities, form steps, and practical limitations. The wizard presents a live estimate and explanation tabs, English/Arabic copy with LTR/RTL direction, a persisted light/dark theme, and browser-session scenario history. The landing page scrolls through its editorial sections; the active wizard remains a fixed-viewport experience.
 
 ## Development
 
@@ -23,7 +23,8 @@ The default `.env.example` points at `http://localhost:8000`. Change `VITE_API_U
 
 ## Source map
 
-- `src/App.tsx`: workflow state, metadata/prediction requests, language/theme, photo refresh, and fixed viewport shell.
+- `src/App.tsx`: landing/wizard state, lazy metadata and prediction requests, localized SEO metadata, language/theme, photo refresh, and fixed viewport shell.
+- `src/components/HomePage.tsx`: static, localized editorial content, pipeline explanation, project facts, FAQ, and landing navigation.
 - `src/api.ts`: typed metadata, photo, prediction requests, and network/validation error handling.
 - `src/i18n.ts`: English and Arabic UI translations and translated field labels.
 - `src/components/TopBar.tsx`: brand, step navigation, model status, language and theme controls.
@@ -37,9 +38,9 @@ The default `.env.example` points at `http://localhost:8000`. Change `VITE_API_U
 
 ## SEO and imagery
 
-The document head includes a unique title and description, canonical URL, Open Graph and X cards, a WebApplication JSON-LD block, and theme color. `public/robots.txt` and `public/sitemap.xml` help crawlers discover the public page. The refreshable decorative photo is returned by the API and served by Unsplash; it is not a listing or valuation input. The image client keeps a fallback and descriptive alt text.
+The document head includes localized runtime title and description, a canonical URL, English/Arabic language alternates, Open Graph and X cards, WebApplication JSON-LD, and theme color. `public/robots.txt` and `public/sitemap.xml` help crawlers discover the public page. Landing copy and facts are local static content; opening the home page does not request metadata, photos, or predictions. Its architectural hero image has fixed dimensions and descriptive alt text. The optional wizard photo comes from the API and Unsplash; it is not a listing or valuation input.
 
-The interface targets phones, tablets, and desktops with a page-level no-scroll layout. Use the release checklist to check narrow and short-height screens; no-scroll layouts must not hide controls at supported zoom and viewport sizes.
+The landing page adapts to phones, tablets, and desktop and supports its anchor navigation with reduced-motion preferences. The wizard keeps the compact no-document-scroll layout. Check both surfaces in the release checklist so no controls are clipped at supported sizes.
 
 ## Production build
 

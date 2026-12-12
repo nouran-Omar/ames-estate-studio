@@ -14,6 +14,8 @@ Ames Estate Studio is a portfolio-grade, bilingual property valuation experience
 
 ## Experience requirements
 
+- Default to a static, semantic landing page that explains the product, verified data facts, inference pipeline, capabilities, four wizard steps, FAQ, attribution, and historical-model limitations without API calls.
+- Provide language and theme controls on the landing page, section navigation, localized metadata, a clear CTA into wizard step 1, and an English-only product wordmark in both locales.
 - Four guided steps: location and dates, structure and area, rooms and amenities, valuation.
 - A fixed viewport workspace replaces the active step in place; the document itself does not scroll. Keyboard focus, visible focus treatment, labelled controls, and the skip link remain available.
 - At least English and Arabic interface copy with automatic LTR/RTL direction; a light/dark theme toggle persists locally where browser storage is available.

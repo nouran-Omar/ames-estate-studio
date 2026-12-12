@@ -1,19 +1,25 @@
 <!doctype html>
-<html lang="en-US">
+<html lang="en-US" dir="ltr" data-view="landing" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ames Estate Studio | Home Value Estimator</title>
-    <meta name="description" content="Explore a data-driven Ames, Iowa home value estimate. Adjust property details, compare key price drivers, and understand the model behind every result." />
+    <title>Ames Estate Studio | Ames Home Value Estimator</title>
+    <meta name="description" content="Explore an indicative Ames, Iowa home value estimate in four guided steps. Learn how the data, features and model shape every result." />
     <meta name="theme-color" content="#f8f7f4" />
     <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href="https://ames-estate-studio-frontend.vercel.app/" />
+    <link rel="alternate" hreflang="en" href="https://ames-estate-studio-frontend.vercel.app/" />
+    <link rel="alternate" hreflang="ar" href="https://ames-estate-studio-frontend.vercel.app/?lang=ar" />
+    <link rel="alternate" hreflang="x-default" href="https://ames-estate-studio-frontend.vercel.app/" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Ames Estate Studio" />
     <meta property="og:title" content="Ames Estate Studio | Home Value Estimator" />
-    <meta property="og:description" content="Explore an explainable Ames, Iowa home value estimate with an interactive property profile and a live machine-learning model." />
+    <meta property="og:description" content="Explore an indicative Ames, Iowa home value estimate in four guided steps. Learn how the data, features and model shape every result." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_EG" />
     <meta property="og:url" content="https://ames-estate-studio-frontend.vercel.app/" />
     <meta property="og:image" content="https://ames-estate-studio-frontend.vercel.app/og-cover.svg" />
     <meta property="og:image:type" content="image/svg+xml" />
@@ -22,8 +28,32 @@
     <meta property="og:image:alt" content="Ames Estate Studio home value estimator" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Ames Estate Studio | Home Value Estimator" />
-    <meta name="twitter:description" content="Explore an explainable Ames, Iowa home value estimate with an interactive property profile." />
+    <meta name="twitter:description" content="Explore an indicative Ames, Iowa home value estimate in four guided steps. Learn how the data, features and model shape every result." />
     <meta name="twitter:image" content="https://ames-estate-studio-frontend.vercel.app/og-cover.svg" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const language = new URLSearchParams(location.search).get("lang") === "ar" ? "ar" : "en";
+        root.lang = language === "ar" ? "ar" : "en-US";
+        root.dir = language === "ar" ? "rtl" : "ltr";
+        try { root.dataset.theme = localStorage.getItem("ames-theme") === "dark" ? "dark" : "light"; }
+        catch { root.dataset.theme = "light"; }
+        if (language === "ar") {
+          const title = "Ames Estate Studio | تقدير قيمة المنازل في أميس";
+          const description = "استكشفي تقديرًا إرشاديًا لقيمة منزل في أميس، آيوا، عبر أربع خطوات واضحة وشرح لمسار البيانات والنموذج.";
+          document.title = title;
+          document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+          document.querySelector('meta[property="og:title"]')?.setAttribute("content", title);
+          document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
+          document.querySelector('meta[property="og:locale"]')?.setAttribute("content", "ar_EG");
+          document.querySelector('meta[property="og:locale:alternate"]')?.setAttribute("content", "en_US");
+          document.querySelector('meta[property="og:url"]')?.setAttribute("content", location.href);
+          document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", title);
+          document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", description);
+          document.querySelector('link[rel="canonical"]')?.setAttribute("href", location.href);
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://images.unsplash.com" />
@@ -37,7 +67,8 @@
         "url": "https://ames-estate-studio-frontend.vercel.app/",
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "Any",
-        "description": "An interactive, explainable home value estimator for Ames, Iowa, powered by a gradient-boosted machine-learning model.",
+        "description": "An interactive, explainable home value estimator for Ames, Iowa. Explore the data and modeling pipeline, then build a property profile in four guided steps.",
+        "inLanguage": ["en", "ar"],
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
       }
     </script>

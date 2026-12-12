@@ -1,7 +1,7 @@
 {
   "name": "Ames Estate Studio",
   "short_name": "Ames Estate",
-  "description": "An explainable home value estimator for Ames, Iowa.",
+  "description": "Explore an indicative Ames, Iowa home value estimate in four guided steps.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f8f7f4",

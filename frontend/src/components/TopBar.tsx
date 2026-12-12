@@ -4,18 +4,18 @@ import { stepNames, t, type Language, type Theme } from "../i18n";
 
 const STEP_KEYS = ["context", "structure", "amenities", "valuation"] as const;
 
-export default function TopBar({ meta, online, step, onStep, pred, loading, language, onLanguage, theme, onTheme }: {
-  meta: Metadata | null; online: boolean; step: number; onStep: (step: number) => void;
+export default function TopBar({ meta, online, step, onStep, onHome, pred, loading, language, onLanguage, theme, onTheme }: {
+  meta: Metadata | null; online: boolean; step: number; onStep: (step: number) => void; onHome: () => void;
   pred: Prediction | null; loading: boolean;
   language: Language; onLanguage: () => void; theme: Theme; onTheme: () => void;
 }) {
   const mi = meta?.model_info;
   const steps = stepNames(language);
   return <header className="studio-header">
-    <div className="brand-lockup">
+    <button type="button" className="brand-lockup" onClick={onHome} aria-label={language === "ar" ? "العودة للصفحة الرئيسية" : "Back to home"}>
       <svg viewBox="0 0 32 32" className="h-8 w-8 shrink-0" aria-hidden><rect width="32" height="32" rx="9" fill="#18181B" /><path d="M7 17 16 8l9 9v8h-6v-6h-6v6H7z" fill="#C25934" /></svg>
-      <div className="leading-tight"><div className="text-sm font-extrabold tracking-tight">{t(language, "brand")}</div><div className="eyebrow !text-[9px]">{t(language, "brandSub")}</div></div>
-    </div>
+      <div className="leading-tight text-left"><div className="text-sm font-extrabold tracking-tight">Ames Estate Studio</div><div className="eyebrow !text-[9px]">{t(language, "brandSub")}</div></div>
+    </button>
     <nav className="step-nav" aria-label={t(language, "valuationSteps")}>
       {steps.map((name, i) => <button key={STEP_KEYS[i]} type="button" onClick={() => onStep(i)} aria-current={step === i ? "step" : undefined}
         className={`step-tab ${step === i ? "step-tab-active" : ""}`}>
