@@ -9,6 +9,21 @@ __pycache__/
 .env
 .env.*
 !.env.example
+frontend/.env.local
+frontend/.env.*.local
+
+# Local Kaggle source files, notebooks, generated submissions, and duplicate root artifacts.
+# The serving model bundle is tracked only in backend/app/artifacts/.
+/data_description.txt
+/feature_columns.json
+/house_price_gbr_model.joblib
+/house_price_scaler.joblib
+/part_one.ipynb
+/parte_one.ipynb
+/sample_submission.csv
+/submission.csv
+/test.csv
+/train.csv
 
 # Editor and OS files
 .vscode/

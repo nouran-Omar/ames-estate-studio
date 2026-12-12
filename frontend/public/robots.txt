@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ames-estate-studio-frontend.vercel.app/sitemap.xml

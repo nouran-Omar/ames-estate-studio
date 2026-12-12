@@ -23,7 +23,6 @@ export default function App() {
   const hid = useRef(0);
 
   const loadMeta = useCallback(async () => {
-    setMetaLoading(true);
     try {
       const m = await getMetadata();
       setMeta(m); setForm((f) => f ?? m.defaults); setOnline(true); setToast(null);
@@ -32,7 +31,10 @@ export default function App() {
       setToast({ message: `Can't reach the valuation API at ${API_URL}. Start the backend and retry.`, retry: true });
     } finally { setMetaLoading(false); }
   }, []);
-  useEffect(() => { void loadMeta(); }, [loadMeta]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void loadMeta(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadMeta]);
 
   const errors = useMemo(() => (meta && form ? validate(form, meta) : {}), [meta, form]);
   const invalid = Object.keys(errors).length > 0;
@@ -42,8 +44,8 @@ export default function App() {
   useEffect(() => {
     if (!form || !meta || invalid) return;
     const ctrl = new AbortController();
-    setLoading(true);
     const t = setTimeout(async () => {
+      setLoading(true);
       try {
         const res = await predict(form, ctrl.signal);
         setPred(res); setOnline(true);
@@ -69,21 +71,53 @@ export default function App() {
   const applyPreset = (p: Preset) => { if (meta) { setForm({ ...meta.defaults, ...p.patch }); setActivePreset(p.id); } };
   const reset = () => { if (meta) { setForm(meta.defaults); setActivePreset(null); } };
   const nbLabel = useCallback((v: string) => meta?.neighborhoods.find((n) => n.value === v)?.label ?? v, [meta]);
-  const retry = () => { setToast(null); if (!meta) void loadMeta(); else setNonce((n) => n + 1); };
+  const retry = () => {
+    setToast(null);
+    if (!meta) { setMetaLoading(true); void loadMeta(); }
+    else setNonce((n) => n + 1);
+  };
 
   return (
     <div className="min-h-screen">
       <TopBar meta={meta} presets={PRESETS} activePreset={activePreset} onPreset={applyPreset} online={online} />
-      <main className="mx-auto max-w-[1280px] px-4 pb-28 pt-8 sm:px-8">
-        <div className="mb-8 max-w-2xl rise">
-          <p className="eyebrow">Ames, Iowa · Gradient-boosted valuation</p>
-          <h1 className="mt-2 text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-[2.6rem]">
-            What is this house <span className="text-copper">worth</span>?
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-stone">
-            Describe the property below. Anything you leave at its default falls back to the typical Ames home, and the estimate updates as you edit.
-          </p>
-        </div>
+      <a href="#main-content" className="skip-link">Skip to main content</a>
+      <main id="main-content" className="mx-auto max-w-[1280px] px-4 pb-28 pt-5 sm:px-8 sm:pt-8">
+        <section className="mb-8 grid gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(18rem,.9fr)]" aria-labelledby="page-title">
+          <div className="flex min-w-0 flex-col justify-center rounded-2xl border border-hairline bg-white/90 p-5 shadow-card sm:p-8">
+            <p className="eyebrow">Ames, Iowa <span aria-hidden="true">·</span> Home value studio</p>
+            <h1 id="page-title" className="mt-3 max-w-xl text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-[2.65rem]">
+              A clearer picture of your home’s <span className="text-copper">value.</span>
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-stone sm:text-base">
+              Shape a property profile and explore an explainable estimate, powered by a model trained on historic Ames home sales.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2" aria-label="Model overview">
+              <span className="rounded-full bg-stone-tint px-3 py-1.5 text-[11px] font-semibold text-ink">261 property features</span>
+              <span className="rounded-full bg-stone-tint px-3 py-1.5 text-[11px] font-semibold text-ink">Live estimate</span>
+              <span className="rounded-full bg-copper-tint px-3 py-1.5 text-[11px] font-semibold text-copper-dark">Historical data · 2006–2010</span>
+            </div>
+          </div>
+
+          <figure className="hero-photo relative isolate min-h-56 overflow-hidden rounded-2xl border border-hairline bg-ink shadow-card sm:min-h-64 md:min-h-full">
+            <img
+              src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85"
+              alt="A welcoming contemporary home with a landscaped front garden"
+              width="1400"
+              height="900"
+              fetchPriority="high"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
+            <figcaption className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-4 text-white sm:p-5">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/70">Every home has a story</p>
+                <p className="mt-1 text-sm font-semibold sm:text-base">Start with the details that make it yours.</p>
+              </div>
+              <a href="https://unsplash.com" target="_blank" rel="noreferrer" className="text-[10px] text-white/70 underline decoration-white/40 underline-offset-2 hover:text-white">Photo via Unsplash</a>
+            </figcaption>
+          </figure>
+        </section>
 
         {metaLoading && !meta ? (
           <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]" aria-busy>

@@ -163,8 +163,6 @@ export function Combobox({ label, value, options, onChange, error }: {
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, []);
-  useEffect(() => setHi(0), [q]);
-
   const pick = (o: Option) => { onChange(o.value); setOpen(false); setQ(""); };
 
   return (
@@ -173,7 +171,7 @@ export function Combobox({ label, value, options, onChange, error }: {
         <input
           id={id} role="combobox" aria-expanded={open} aria-controls={listId} aria-autocomplete="list" autoComplete="off"
           value={open ? q : selected ? selected.label : ""} placeholder={open ? "Search neighborhoods…" : "Select…"}
-          onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setOpen(true); }}
+          onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setHi(0); setOpen(true); }}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setHi((h) => Math.min(h + 1, filtered.length - 1)); }
             else if (e.key === "ArrowUp") { e.preventDefault(); setHi((h) => Math.max(h - 1, 0)); }

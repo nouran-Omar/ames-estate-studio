@@ -3,17 +3,22 @@
 @tailwind utilities;
 
 :root { color-scheme: light; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 body {
   @apply bg-canvas font-sans text-ink antialiased;
   background-image:
     radial-gradient(circle at 1px 1px, rgba(24, 24, 27, 0.07) 1px, transparent 0),
     linear-gradient(to right, rgba(194, 89, 52, 0.035) 1px, transparent 1px);
   background-size: 22px 22px, 110px 110px;
-  background-attachment: fixed;
+  background-attachment: scroll;
 }
+@media (min-width: 768px) { body { background-attachment: fixed; } }
+.hero-photo img { transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+.hero-photo:hover img { transform: scale(1.035); }
 .num { @apply font-mono; font-variant-numeric: tabular-nums; }
 .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-stone; }
+.skip-link { position: fixed; top: .75rem; left: .75rem; z-index: 60; transform: translateY(-160%); @apply rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white shadow-lift; }
+.skip-link:focus { transform: translateY(0); }
 
 /* Range slider */
 input[type="range"] { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; cursor: pointer; width: 100%; }
@@ -31,4 +36,8 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px 
 .skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); animation: shimmer 1.3s infinite; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
-@media (prefers-reduced-motion: reduce) { .rise, .skeleton::after { animation: none; } html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .skeleton::after { animation: none; }
+  .hero-photo img { transition: none; }
+  html { scroll-behavior: auto; }
+}

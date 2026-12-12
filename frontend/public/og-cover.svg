@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="36" y1="42" x2="1118" y2="628" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FAF8F5"/><stop offset="1" stop-color="#EDE6DC"/>
+    </linearGradient>
+    <linearGradient id="house" x1="648" y1="156" x2="1088" y2="532" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF9"/><stop offset="1" stop-color="#D9C8B5"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h1200v630H0z"/>
+  <circle cx="1030" cy="95" r="220" fill="#C25934" fill-opacity=".08"/>
+  <path fill="#18181B" d="M88 88h56v56H88z" rx="16"/>
+  <path fill="#C25934" d="m98 119 18-18 18 18v17h-12v-12h-12v12H98z"/>
+  <text x="168" y="124" fill="#18181B" font-family="Arial,sans-serif" font-size="28" font-weight="700">AMES ESTATE STUDIO</text>
+  <text x="88" y="280" fill="#71717A" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="4">AMES, IOWA · PROPERTY VALUATION</text>
+  <text x="88" y="364" fill="#18181B" font-family="Arial,sans-serif" font-size="64" font-weight="700">A clearer picture</text>
+  <text x="88" y="440" fill="#C25934" font-family="Arial,sans-serif" font-size="64" font-weight="700">of your home’s value.</text>
+  <text x="88" y="510" fill="#71717A" font-family="Arial,sans-serif" font-size="22">Explore an explainable, data-driven estimate.</text>
+  <path fill="url(#house)" stroke="#B8A28B" stroke-width="3" d="m705 318 181-139 227 174v157H705z"/>
+  <path fill="#4D514D" d="m671 335 207-161 263 198-25 32-237-178-183 142z"/>
+  <path fill="#E9E1D7" d="M940 334h115v176H940z"/>
+  <path fill="#8F614B" d="M978 378h46v132h-46z"/>
+  <path fill="#D7E3E5" stroke="#8A9896" stroke-width="8" d="M755 350h120v92H755zM1076 376h91v83h-91z"/>
+  <path fill="#8B9A74" d="M691 510h477v22H691z"/>
+  <path fill="#687957" d="M697 490h76v20h-76zM1080 475h77v35h-77z"/>
+</svg>
