@@ -61,7 +61,7 @@ export default function InputCards({ step, form, meta, errors, setNum, setStr, a
         {num("2ndFlrSF", { unit: "sq ft", step: 10 })}
         {num("LotArea", { unit: "sq ft", step: 100 })}
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:max-w-md">
+      <div className="structure-summary mt-4 grid grid-cols-2 gap-2 sm:max-w-md">
         <Chip label={t(language, "totalFloorArea")} value={`${fmtInt(totalSF)} sf`} hint="Basement + first floor + second floor" />
         <Chip label={t(language, "ageAtSale")} value={`${age} yr`} tone={age <= 10 ? "sage" : "stone"} hint="Sale year − year built" />
       </div>

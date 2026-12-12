@@ -76,7 +76,7 @@ export function SliderField({ label, value, onChange, min, max, tag, error }: {
       label={label} htmlFor={id} error={error}
       right={
         <span className="flex items-center gap-2">
-          {tag && <span className="rounded-full bg-copper-tint px-2 py-0.5 text-[11px] font-semibold text-copper-dark">{tag}</span>}
+          {tag && <span className="slider-tag rounded-full bg-copper-tint px-2 py-0.5 text-[11px] font-semibold text-copper-dark">{tag}</span>}
           <span className="num w-9 rounded-md bg-ink px-1.5 py-0.5 text-center text-xs font-semibold text-white">{v}<span className="text-white/50">/{max}</span></span>
         </span>
       }
